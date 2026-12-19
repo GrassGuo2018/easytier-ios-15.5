@@ -60,6 +60,7 @@ extension CompatLabeledContent where Label == Text {
         self.init(content: content) { Text(titleKey) }
     }
 
+    @_disfavoredOverload
     init<S: StringProtocol>(_ title: S, @ViewBuilder content: () -> Content) {
         self.init(content: content) { Text(title) }
     }
@@ -69,6 +70,7 @@ extension CompatLabeledContent where Label == Text {
         self.content = Text(value)
     }
 
+    @_disfavoredOverload
     init<S: StringProtocol>(_ title: S, value: String) where Content == Text {
         self.label = Text(title)
         self.content = Text(value)

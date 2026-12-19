@@ -222,11 +222,11 @@ struct PeerConnDetailSheet: View {
                         ForEach(conns, id: \.connId) { conn in
                             Section("connection_\(conn.connId)") {
                                 CompatLabeledContent("peer_id", value: String(conn.peerId))
-                                CompatLabeledContent("role", value: conn.isClient ? "Client" : "Server")
+                                CompatLabeledContent("role", value: conn.isClient ? String(localized: "client") : String(localized: "server"))
                                 CompatLabeledContent("loss_rate", value: percentString(conn.lossRate))
                                 CompatLabeledContent("closed", value: triState(conn.isClosed))
 
-                                CompatLabeledContent("features", value: conn.features.isEmpty ? "None" : conn.features.joined(separator: ", "))
+                                CompatLabeledContent("features", value: conn.features.isEmpty ? String(localized: "none") : conn.features.joined(separator: ", "))
 
                                 if let tunnel = conn.tunnel {
                                     CompatLabeledContent("tunnel_type", value: tunnel.tunnelType.uppercased())
@@ -290,8 +290,8 @@ struct PeerConnDetailSheet: View {
     }
 
     private func triState(_ value: Bool?) -> String {
-        guard let value else { return "event.Unknown" }
-        return value ? "Yes" : "No"
+        guard let value else { return String(localized: "unknown") }
+        return value ? String(localized: "yes") : String(localized: "no")
     }
 
     private func uuidString(_ value: NetworkStatus.UUID) -> String {
@@ -300,12 +300,12 @@ struct PeerConnDetailSheet: View {
 
     private func featureFlagString(_ flags: NetworkStatus.PeerFeatureFlag) -> String {
         var enabled: [String] = []
-        if flags.isPublicServer { enabled.append("is_public_server") }
-        if flags.avoidRelayData { enabled.append("avoid_relay_data") }
-        if flags.kcpInput { enabled.append("kcp_input") }
-        if flags.noRelayKcp { enabled.append("no_relay_kcp") }
-        if flags.supportConnListSync { enabled.append("support_conn_list_sync") }
-        return enabled.isEmpty ? "None" : enabled.joined(separator: ", ")
+        if flags.isPublicServer { enabled.append(String(localized: "flag.is_public_server")) }
+        if flags.avoidRelayData { enabled.append(String(localized: "flag.avoid_relay_data")) }
+        if flags.kcpInput { enabled.append(String(localized: "flag.kcp_input")) }
+        if flags.noRelayKcp { enabled.append(String(localized: "flag.no_relay_kcp")) }
+        if flags.supportConnListSync { enabled.append(String(localized: "flag.support_conn_list_sync")) }
+        return enabled.isEmpty ? String(localized: "none") : enabled.joined(separator: ", ")
     }
 }
 
