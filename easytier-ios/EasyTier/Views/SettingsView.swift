@@ -289,6 +289,12 @@ struct SettingsView<Manager: NetworkExtensionManagerProtocol>: View {
                 CompatLabeledContent("app") {
                     Text("EasyTier")
                 }
+                HStack {
+                    Text(verbatim: "iOS 15.5 移植版")
+                    Spacer()
+                    Text(verbatim: "by GrassGuo")
+                        .foregroundColor(.secondary)
+                }
                 CompatLabeledContent("version") {
                     Text(appVersion)
                 }
