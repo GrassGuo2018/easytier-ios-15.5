@@ -176,28 +176,6 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         }
     }
 
-    static func install(
-        for version: EasyTierCoreVersion,
-        completion: @escaping (Result<NETunnelProviderManager, any Error>) -> Void
-    ) {
-        Self.logger.info("install(\(version.rawValue))")
-        let manager = NETunnelProviderManager()
-        manager.localizedDescription = version.localizedProfileDescription
-        let tunnelProtocol = NETunnelProviderProtocol()
-        tunnelProtocol.providerBundleIdentifier = version.providerBundleIdentifier
-        tunnelProtocol.serverAddress = "localhost"
-        manager.protocolConfiguration = tunnelProtocol
-        manager.isEnabled = true
-        manager.saveToPreferences { error in
-            if let error {
-                Self.logger.error("install() failed: \(String(describing: error), privacy: .public)")
-                completion(.failure(error))
-            } else {
-                completion(.success(manager))
-            }
-        }
-    }
-
     static func install(for version: EasyTierCoreVersion = .current()) async throws -> NETunnelProviderManager {
         Self.logger.info("install(\(version.rawValue))")
         let manager = NETunnelProviderManager()
