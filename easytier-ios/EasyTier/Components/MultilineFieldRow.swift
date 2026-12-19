@@ -32,15 +32,16 @@ struct MultilineFieldRow<Accessory: View>: View {
                 accessory()
             }
 
-            TextField(
-                placeholder,
-                text: $text,
-                prompt: Text(placeholder),
-                axis: .vertical
-            )
+            Group {
+                if #available(iOS 16.0, macOS 13.0, *) {
+                    TextField(placeholder, text: $text, prompt: Text(placeholder), axis: .vertical)
+                        .lineLimit(lineLimit)
+                } else {
+                    TextField(placeholder, text: $text)
+                }
+            }
             .labelsHidden()
             .font(monospaced ? .body.compatMonospaced() : .body)
-            .lineLimit(lineLimit)
             .adaptiveNoTextInputAutocapitalization()
             .autocorrectionDisabled()
         }

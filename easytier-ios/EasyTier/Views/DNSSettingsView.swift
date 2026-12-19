@@ -271,14 +271,20 @@ private struct DNSRecordEditorSheet: View {
                 }
 
                 Section("dns.record_value") {
-                    TextField(
-                        "dns.record_value_placeholder",
-                        text: valueBinding,
-                        prompt: Text("dns.record_value_placeholder"),
-                        axis: .vertical
-                    )
+                    Group {
+                        if #available(iOS 16.0, macOS 13.0, *) {
+                            TextField(
+                                "dns.record_value_placeholder",
+                                text: valueBinding,
+                                prompt: Text("dns.record_value_placeholder"),
+                                axis: .vertical
+                            )
+                            .lineLimit(2...4)
+                        } else {
+                            TextField("dns.record_value_placeholder", text: valueBinding)
+                        }
+                    }
                     .font(.body.compatMonospaced())
-                    .lineLimit(2...4)
                     .adaptiveNoTextInputAutocapitalization()
                     .autocorrectionDisabled()
                 }

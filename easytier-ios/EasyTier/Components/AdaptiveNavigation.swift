@@ -105,17 +105,6 @@ private struct ColumnGutter: ViewModifier {
             .safeAreaInset(edge: edge, spacing: 0) {
                 Color.clear.frame(width: extra)
             }
-            .background {
-                if #available(iOS 27.1, macOS 27.1, *) {
-                    GeometryReader { proxy in
-                        let margins = proxy.contentMargins(for: .container, edges: edge == .leading ? .leading : .trailing)
-                        let systemMargin = edge == .leading ? margins.leading : margins.trailing
-                        Color.clear.onChange(of: systemMargin, initial: true) { _, newValue in
-                            extra = max(0, minimum - newValue)
-                        }
-                    }
-                }
-            }
 #endif
     }
 }

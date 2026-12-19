@@ -30,11 +30,19 @@ struct NetworkEditView: View {
 #if os(iOS)
             List(selection: $selectedPane) {
                 basicSettings
-                NavigationLink("advanced_settings", value: EditPane.advanced)
-                NavigationLink("dns_settings", value: EditPane.dns)
-                NavigationLink("route_settings", value: EditPane.route)
-                NavigationLink("port_forwards", value: EditPane.portForwards)
-                NavigationLink("acl.title", value: EditPane.acl)
+                if #available(iOS 16.0, macOS 13.0, *) {
+                    NavigationLink("advanced_settings", value: EditPane.advanced)
+                    NavigationLink("dns_settings", value: EditPane.dns)
+                    NavigationLink("route_settings", value: EditPane.route)
+                    NavigationLink("port_forwards", value: EditPane.portForwards)
+                    NavigationLink("acl.title", value: EditPane.acl)
+                } else {
+                    NavigationLink("advanced_settings") { advancedSettings }
+                    NavigationLink("dns_settings") { DNSSettingsView(profile: $profile) }
+                    NavigationLink("route_settings") { routeSettings }
+                    NavigationLink("port_forwards") { portForwardsSettings }
+                    NavigationLink("acl.title") { ACLSettingsView(acl: $profile.acl) }
+                }
             }
             .compatScrollDismissesKeyboardImmediately()
 #else
@@ -683,15 +691,21 @@ struct PeerPublicKeyEditor: View {
                 }
 
                 Section {
-                    TextField(
-                        "peer_public_key",
-                        text: $publicKey,
-                        prompt: Text("peer_public_key"),
-                        axis: .vertical
-                    )
+                    Group {
+                        if #available(iOS 16.0, macOS 13.0, *) {
+                            TextField(
+                                "peer_public_key",
+                                text: $publicKey,
+                                prompt: Text("peer_public_key"),
+                                axis: .vertical
+                            )
+                            .lineLimit(2...4)
+                        } else {
+                            TextField("peer_public_key", text: $publicKey)
+                        }
+                    }
                     .labelsHidden()
                     .font(.body.compatMonospaced())
-                    .lineLimit(2...4)
                     .adaptiveNoTextInputAutocapitalization()
                     .autocorrectionDisabled()
                 } header: {
