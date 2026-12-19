@@ -41,5 +41,6 @@
 [skip]    扩展侧 startTunnel() 优先读 providerConfiguration（已是补丁后状态）
 
 配置下发补丁就绪。
-[info]    回调版 install() 共 2 处
-[patched] 已删除 1 处重复的回调版 install()
+[info]    回调版 install() 共 1 处
+[skip]    无重复定义，保持原样
+[patched] 设置页「关于」加入移植署名
