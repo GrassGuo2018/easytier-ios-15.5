@@ -140,6 +140,28 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         registerObserver()
     }
     
+    static func install(
+        for version: EasyTierCoreVersion,
+        completion: @escaping (Result<NETunnelProviderManager, any Error>) -> Void
+    ) {
+        Self.logger.info("install(\(version.rawValue))")
+        let manager = NETunnelProviderManager()
+        manager.localizedDescription = version.localizedProfileDescription
+        let tunnelProtocol = NETunnelProviderProtocol()
+        tunnelProtocol.providerBundleIdentifier = version.providerBundleIdentifier
+        tunnelProtocol.serverAddress = "localhost"
+        manager.protocolConfiguration = tunnelProtocol
+        manager.isEnabled = true
+        manager.saveToPreferences { error in
+            if let error {
+                Self.logger.error("install() failed: \(String(describing: error), privacy: .public)")
+                completion(.failure(error))
+            } else {
+                completion(.success(manager))
+            }
+        }
+    }
+
     static func install(for version: EasyTierCoreVersion = .current()) async throws -> NETunnelProviderManager {
         Self.logger.info("install(\(version.rawValue))")
         let manager = NETunnelProviderManager()
@@ -150,7 +172,7 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         manager.protocolConfiguration = tunnelProtocol
         manager.isEnabled = true
         do {
-            try await manager.saveToPreferences()
+            try await manager.etSave()
             return manager
         } catch {
             Self.logger.error("install() failed: \(String(describing: error))")
@@ -164,7 +186,7 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()
             let (keptManagers, duplicateManagers) = deduplicateTunnelManagers(managers)
             for m in duplicateManagers {
-                try? await m.removeFromPreferences()
+                try? await m.etRemove()
                 Self.logger.info("load() removed duplicate or unknown profile")
             }
 
@@ -270,23 +292,37 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
             return
         }
         if status == .invalid {
-            _ = try await NetworkExtensionManager.install(for: coreVersion)
-            try await load()
+            // 不能在这里 await：iOS 15.5 的并发运行时会在 saveToPreferences 回调恢复时崩溃，
+            // 改成回调链，安装完成后直接启动隧道。
+            let version = coreVersion
+            NetworkExtensionManager.install(for: version) { result in
+                switch result {
+                case .failure(let error):
+                    Self.logger.error("connect() install failed: \(String(describing: error), privacy: .public)")
+                case .success(let installed):
+                    self.setManager(manager: installed)
+                    self.startTunnel(on: installed)
+                }
+            }
+            return
         }
         guard let manager else {
             Self.logger.error("connect() failed: manager is nil")
             return
         }
+        startTunnel(on: manager)
+    }
 
-        do {
-            try await connectWithManager(manager, logger: Self.logger)
-        } catch {
-            Self.logger.error("connect() start vpn tunnel failed: \(String(describing: error))")
-            throw error
+    private func startTunnel(on manager: NETunnelProviderManager) {
+        connectWithManager(manager, logger: Self.logger) { error in
+            if let error {
+                Self.logger.error("connect() start vpn tunnel failed: \(String(describing: error), privacy: .public)")
+                return
+            }
+            Self.logger.info("connect() started")
+            // Immediately sync widget state after initiating connection
+            self.syncWidgetState()
         }
-        Self.logger.info("connect() started")
-        // Immediately sync widget state after initiating connection
-        syncWidgetState()
     }
     
     func disconnect() async {
@@ -312,7 +348,7 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         guard let manager else { return }
         manager.localizedDescription = name
         manager.protocolConfiguration?.serverAddress = server
-        try? await manager.saveToPreferences()
+        try? await manager.etSave()
     }
     
     func fetchRunningInfo(_ callback: @escaping ((NetworkStatus) -> Void)) {
@@ -482,7 +518,7 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
             manager.onDemandRules = nil
         }
         manager.isOnDemandEnabled = enabled
-        try await manager.saveToPreferences()
+        try await manager.etSave()
         isAlwaysOnEnabled = enabled
     }
 
@@ -502,7 +538,7 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
             if m.isOnDemandEnabled {
                 m.isOnDemandEnabled = false
                 m.onDemandRules = nil
-                try await m.saveToPreferences()
+                try await m.etSave()
             }
         }
         let defaults = UserDefaults(suiteName: APP_GROUP_ID)
@@ -629,5 +665,41 @@ class MockNEManager: NetworkExtensionManagerProtocol {
             running: true,
             errorMsg: nil
         )
+    }
+}
+
+
+// MARK: - iOS 15.5 并发运行时安全包装
+//
+// iOS 15.5 自带的 libswift_Concurrency 无法处理新编译器为「从 ObjC 回调恢复任务」
+// 生成的派发路径（swift_task_enqueueImpl + ExecutorRef），会直接 SIGSEGV。
+// 这里用显式 continuation，并把 resume 放到后台队列，避开主队列投递后的恢复路径。
+extension NETunnelProviderManager {
+    func etSave() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+            self.saveToPreferences { error in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    if let error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume()
+                    }
+                }
+            }
+        }
+    }
+
+    func etRemove() async throws {
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+            self.removeFromPreferences { error in
+                DispatchQueue.global(qos: .userInitiated).async {
+                    if let error {
+                        continuation.resume(throwing: error)
+                    } else {
+                        continuation.resume()
+                    }
+                }
+            }
+        }
     }
 }
