@@ -37,6 +37,8 @@ protocol NetworkExtensionManagerProtocol: ObservableObject {
 
 class NetworkExtensionManager: NetworkExtensionManagerProtocol {
     private static let logger = Logger(subsystem: APP_BUNDLE_ID, category: "NEManager")
+    /// 免签安装下 App Group 共享容器可能不可用，这里另存一份当前配置，供 startTunnel() 注入。
+    private static var cachedConfigJSON: String?
 
     private struct ProviderMessageResponse: Codable {
         let ok: Bool
@@ -174,6 +176,28 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         }
     }
 
+    static func install(
+        for version: EasyTierCoreVersion,
+        completion: @escaping (Result<NETunnelProviderManager, any Error>) -> Void
+    ) {
+        Self.logger.info("install(\(version.rawValue))")
+        let manager = NETunnelProviderManager()
+        manager.localizedDescription = version.localizedProfileDescription
+        let tunnelProtocol = NETunnelProviderProtocol()
+        tunnelProtocol.providerBundleIdentifier = version.providerBundleIdentifier
+        tunnelProtocol.serverAddress = "localhost"
+        manager.protocolConfiguration = tunnelProtocol
+        manager.isEnabled = true
+        manager.saveToPreferences { error in
+            if let error {
+                Self.logger.error("install() failed: \(String(describing: error), privacy: .public)")
+                completion(.failure(error))
+            } else {
+                completion(.success(manager))
+            }
+        }
+    }
+
     static func install(for version: EasyTierCoreVersion = .current()) async throws -> NETunnelProviderManager {
         Self.logger.info("install(\(version.rawValue))")
         let manager = NETunnelProviderManager()
@@ -286,6 +310,7 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         }
         if let configData = try? JSONEncoder().encode(options) {
             logger.debug("save options: \(String(data: configData, encoding: .utf8) ?? "nil")")
+            NetworkExtensionManager.cachedConfigJSON = String(data: configData, encoding: .utf8)
             defaults?.set(configData, forKey: "VPNConfig")
             defaults?.synchronize()
             if previousOptions?.mode != options.mode || previousOptions?.ipv4 != options.ipv4 {
@@ -326,6 +351,25 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
     }
 
     private func startTunnel(on manager: NETunnelProviderManager) {
+        // 免签安装下 App Group 共享容器可能不可用，改用系统通道：
+        // 配置随 NE 偏好设置的 providerConfiguration 下发给扩展。
+        var etOptionsJSON: String?
+        if let configData = UserDefaults(suiteName: APP_GROUP_ID)?.data(forKey: "VPNConfig") {
+            etOptionsJSON = String(data: configData, encoding: .utf8)
+        }
+        if etOptionsJSON == nil {
+            etOptionsJSON = NetworkExtensionManager.cachedConfigJSON
+        }
+        if let proto = manager.protocolConfiguration as? NETunnelProviderProtocol,
+           let configJSON = etOptionsJSON {
+            var providerConfig = proto.providerConfiguration ?? [:]
+            providerConfig["options"] = configJSON
+            proto.providerConfiguration = providerConfig
+            manager.protocolConfiguration = proto
+            Self.logger.info("startTunnel(): options injected \(configJSON.count, privacy: .public) bytes")
+        } else {
+            Self.logger.error("startTunnel(): options injection failed, will rely on app group")
+        }
         connectWithManager(manager, logger: Self.logger) { error in
             if let error {
                 Self.logger.error("connect() start vpn tunnel failed: \(String(describing: error), privacy: .public)")

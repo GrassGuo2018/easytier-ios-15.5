@@ -511,8 +511,18 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
             self.pendingStartCompletion = .init(generation: generation, completion: completion)
             PacketTunnelProvider.current = self
 
-            let defaults = UserDefaults(suiteName: APP_GROUP_ID)
-            guard let configData = defaults?.data(forKey: "VPNConfig"),
+            var etConfigData: Data?
+            var etConfigSource = "none"
+            if let protoConfig = (self.protocolConfiguration as? NETunnelProviderProtocol)?.providerConfiguration,
+               let optionsJSON = protoConfig["options"] as? String {
+                etConfigData = Data(optionsJSON.utf8)
+                etConfigSource = "providerConfiguration"
+            } else if let groupData = UserDefaults(suiteName: APP_GROUP_ID)?.data(forKey: "VPNConfig") {
+                etConfigData = groupData
+                etConfigSource = "appGroup"
+            }
+            logger.warning("startTunnel(): config source = \(etConfigSource, privacy: .public)")
+            guard let configData = etConfigData,
                   let options = try? JSONDecoder().decode(EasyTierOptions.self, from: configData) else {
                 let message = "options is nil"
                 logger.error("startTunnel() options is nil")
