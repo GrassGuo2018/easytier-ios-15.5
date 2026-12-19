@@ -150,14 +150,26 @@ class NetworkExtensionManager: NetworkExtensionManagerProtocol {
         let tunnelProtocol = NETunnelProviderProtocol()
         tunnelProtocol.providerBundleIdentifier = version.providerBundleIdentifier
         tunnelProtocol.serverAddress = "localhost"
+        // iOS 15 的配置校验要求 providerConfiguration 非空
+        tunnelProtocol.providerConfiguration = ["configSource": "app-group"]
         manager.protocolConfiguration = tunnelProtocol
         manager.isEnabled = true
         manager.saveToPreferences { error in
             if let error {
-                Self.logger.error("install() failed: \(String(describing: error), privacy: .public)")
+                Self.logger.error("install() save failed: \(String(describing: error), privacy: .public)")
                 completion(.failure(error))
-            } else {
-                completion(.success(manager))
+                return
+            }
+            // 关键：startVPNTunnel() 之前必须先从偏好设置加载，
+            // 否则 iOS 15.5 抛 NEVPNErrorDomain Code=1（configurationInvalid）
+            manager.loadFromPreferences { loadError in
+                if let loadError {
+                    Self.logger.error("install() load failed: \(String(describing: loadError), privacy: .public)")
+                    completion(.failure(loadError))
+                } else {
+                    Self.logger.info("install() loaded, ready to start")
+                    completion(.success(manager))
+                }
             }
         }
     }
