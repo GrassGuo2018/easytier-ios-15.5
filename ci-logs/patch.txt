@@ -21,13 +21,16 @@
 [skip]    Localizable.xcstrings（已应用）
 
 本地化补丁就绪。
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] NetworkExtensionManager.swift（追加安全包装）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    NetworkExtensionManager.swift（包装器已存在）
 
 连接链路补丁就绪。
+[patched] install() 补上 loadFromPreferences + providerConfiguration
+
+连接顺序补丁就绪。
