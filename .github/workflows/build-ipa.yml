@@ -55,17 +55,18 @@ jobs:
           fi
           du -sh "${SRC_DIR}"
 
-      - name: Apply iOS 15.5 / Xcode 26 compat patches
+      - name: Apply compat patches (iOS 15.5 / SDK 26 / l10n)
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p ci-logs
           python3 ci/patch_ios15.py 2>&1 | tee ci-logs/patch.txt
+          python3 ci/patch_l10n.py  2>&1 | tee -a ci-logs/patch.txt
           if ! git diff --quiet -- "${SRC_DIR}"; then
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add "${SRC_DIR}"
-            git commit -q -m "fix(ios15): 兼容 Xcode 26 SDK 与 iOS 15.5（CI 补丁）[skip ci]"
+            git commit -q -m "fix(ios15): 兼容 Xcode 26 SDK / iOS 15.5 与中文本地化（CI 补丁）[skip ci]"
             git push
           fi
 
