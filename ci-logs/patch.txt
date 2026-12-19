@@ -1,15 +1,31 @@
-[patched] EasyTier/Components/AdaptiveNavigation.swift
-[patched] EasyTier/Utils/Compatibility.swift
-[patched] EasyTier/Utils/Compatibility.swift
-[patched] EasyTier/Utils/Compatibility.swift
-[patched] EasyTier/Components/MultilineFieldRow.swift
-[patched] EasyTier/Views/ACLSettingsView.swift
-[patched] EasyTier/Views/ACLSettingsView.swift
-[patched] EasyTier/Views/DNSSettingsView.swift
-[patched] EasyTier/Views/NetworkEditView.swift
-[patched] EasyTier/Views/NetworkEditView.swift
-[patched] EasyTier/Views/SettingsView.swift
-[patched] EasyTier/Utils/NetworkExtensionManager.swift
-[patched] EasyTier/Views/DashboardView.swift
+[skip]    EasyTier/Components/AdaptiveNavigation.swift（已应用）
+[skip]    EasyTier/Utils/Compatibility.swift（已应用）
+[skip]    EasyTier/Utils/Compatibility.swift（已应用）
+[skip]    EasyTier/Utils/Compatibility.swift（已应用）
+[skip]    EasyTier/Components/MultilineFieldRow.swift（已应用）
+[skip]    EasyTier/Views/ACLSettingsView.swift（已应用）
+[skip]    EasyTier/Views/ACLSettingsView.swift（已应用）
+[skip]    EasyTier/Views/DNSSettingsView.swift（已应用）
+[skip]    EasyTier/Views/NetworkEditView.swift（已应用）
+[skip]    EasyTier/Views/NetworkEditView.swift（已应用）
+[skip]    EasyTier/Views/SettingsView.swift（已应用）
+[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[skip]    EasyTier/Views/DashboardView.swift（已应用）
 
 全部补丁就绪。
+[patched] EasyTier/Utils/PlatformCompat.swift
+[patched] EasyTier/Components/StatusSheet.swift
+[patched] EasyTier/Components/StatusSheet.swift
+[patched] EasyTier/Components/StatusSheet.swift
+[patched] EasyTier/Components/StatusSheet.swift
+[patched] Localizable.xcstrings + client
+[patched] Localizable.xcstrings + none
+[patched] Localizable.xcstrings + yes
+[patched] Localizable.xcstrings + no
+[patched] Localizable.xcstrings + flag.is_public_server
+[patched] Localizable.xcstrings + flag.avoid_relay_data
+[patched] Localizable.xcstrings + flag.kcp_input
+[patched] Localizable.xcstrings + flag.no_relay_kcp
+[patched] Localizable.xcstrings + flag.support_conn_list_sync
+
+本地化补丁就绪。
