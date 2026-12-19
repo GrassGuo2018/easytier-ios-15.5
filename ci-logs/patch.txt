@@ -13,19 +13,11 @@
 [skip]    EasyTier/Views/DashboardView.swift（已应用）
 
 全部补丁就绪。
-[patched] EasyTier/Utils/PlatformCompat.swift
-[patched] EasyTier/Components/StatusSheet.swift
-[patched] EasyTier/Components/StatusSheet.swift
-[patched] EasyTier/Components/StatusSheet.swift
-[patched] EasyTier/Components/StatusSheet.swift
-[patched] Localizable.xcstrings + client
-[patched] Localizable.xcstrings + none
-[patched] Localizable.xcstrings + yes
-[patched] Localizable.xcstrings + no
-[patched] Localizable.xcstrings + flag.is_public_server
-[patched] Localizable.xcstrings + flag.avoid_relay_data
-[patched] Localizable.xcstrings + flag.kcp_input
-[patched] Localizable.xcstrings + flag.no_relay_kcp
-[patched] Localizable.xcstrings + flag.support_conn_list_sync
+[skip]    EasyTier/Utils/PlatformCompat.swift（已应用）
+[skip]    EasyTier/Components/StatusSheet.swift（已应用）
+[skip]    EasyTier/Components/StatusSheet.swift（已应用）
+[skip]    EasyTier/Components/StatusSheet.swift（已应用）
+[skip]    EasyTier/Components/StatusSheet.swift（已应用）
+[skip]    Localizable.xcstrings（已应用）
 
 本地化补丁就绪。
