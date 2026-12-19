@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 // MARK: - iOS 15 兼容层（Widget 扩展）
 //
