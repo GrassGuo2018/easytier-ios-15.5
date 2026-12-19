@@ -21,7 +21,7 @@
 [skip]    Localizable.xcstrings（已应用）
 
 本地化补丁就绪。
-[skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
 [skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
 [skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
 [skip]    EasyTier/Utils/NetworkExtensionManager.swift（已应用）
@@ -31,6 +31,22 @@
 [skip]    NetworkExtensionManager.swift（包装器已存在）
 
 连接链路补丁就绪。
-[patched] install() 补上 loadFromPreferences + providerConfiguration
+[skip]    install() 已包含 loadFromPreferences
 
 连接顺序补丁就绪。
+/Users/runner/work/easytier-ios-15.5/easytier-ios-15.5/ci/patch_ne_opts.py:35: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  APP_SAVE_OLD = '''            logger.debug("save options: \(String(data: configData, encoding: .utf8) ?? "nil")  ")
+/Users/runner/work/easytier-ios-15.5/easytier-ios-15.5/ci/patch_ne_opts.py:38: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  APP_SAVE_OLD = '''            logger.debug("save options: \(String(data: configData, encoding: .utf8) ?? "nil")")
+/Users/runner/work/easytier-ios-15.5/easytier-ios-15.5/ci/patch_ne_opts.py:41: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  APP_SAVE_NEW = '''            logger.debug("save options: \(String(data: configData, encoding: .utf8) ?? "nil")")
+/Users/runner/work/easytier-ios-15.5/easytier-ios-15.5/ci/patch_ne_opts.py:66: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  Self.logger.info("startTunnel(): options injected \(configJSON.count, privacy: .public) bytes")
+/Users/runner/work/easytier-ios-15.5/easytier-ios-15.5/ci/patch_ne_opts.py:88: SyntaxWarning: "\(" is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\("? A raw string is also an option.
+  logger.warning("startTunnel(): config source = \(etConfigSource, privacy: .public)")
+[patched] App 侧缓存配置 JSON
+[patched] App 侧 saveOptions() 写入缓存
+[patched] App 侧 startTunnel() 注入 providerConfiguration
+[patched] 扩展侧 startTunnel() 优先读 providerConfiguration
+
+配置下发补丁就绪。
