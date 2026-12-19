@@ -60,8 +60,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p ci-logs
-          python3 ci/patch_ios15.py 2>&1 | tee ci-logs/patch.txt
-          python3 ci/patch_l10n.py  2>&1 | tee -a ci-logs/patch.txt
+          : > ci-logs/patch.txt
+          for p in ci/patch_*.py; do
+            echo "### ${p}"
+            python3 "${p}" 2>&1 | tee -a ci-logs/patch.txt
+          done
           if ! git diff --quiet -- "${SRC_DIR}"; then
             git config user.name  "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
