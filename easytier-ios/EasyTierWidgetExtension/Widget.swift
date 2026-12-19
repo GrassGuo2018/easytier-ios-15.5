@@ -11,7 +11,7 @@ struct VPNStatusEntry: TimelineEntry {
     let isWebMode: Bool
     let profileName: String
     let ipAddress: String?
-    
+
     init(date: Date, isConnected: Bool, isWebMode: Bool = false, profileName: String, ipAddress: String? = nil) {
         self.date = date
         self.isConnected = isConnected
@@ -47,7 +47,7 @@ struct VPNStatusProvider: TimelineProvider {
             completion(Timeline(entries: [entry], policy: .after(nextRefresh)))
         }
     }
-    
+
     func getOptions() -> EasyTierOptions? {
         let defaults = UserDefaults(suiteName: APP_GROUP_ID)
         guard let configData = defaults?.data(forKey: "VPNConfig"),
@@ -56,7 +56,7 @@ struct VPNStatusProvider: TimelineProvider {
         }
         return options
     }
-    
+
     func getIPv4Address() -> String? {
         return getOptions()?.ipv4?.description
     }
@@ -83,7 +83,7 @@ struct VPNStatusProvider: TimelineProvider {
 struct VPNStatusWidgetView: View {
     @Environment(\.widgetFamily) var family
     var entry: VPNStatusProvider.Entry
-    
+
     var badgeColor: Color {
         if entry.isConnected {
             .green
@@ -119,7 +119,7 @@ struct VPNStatusWidgetView: View {
                         .lineLimit(1)
                 }
             }
-            
+
             Text(entry.profileName.isEmpty ? "select_network" : LocalizedStringKey(entry.profileName))
                 .font(family == .systemSmall ? .title2.compatBold() : .title.compatBold())
                 .lineLimit(1)
@@ -132,7 +132,7 @@ struct VPNStatusWidgetView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            
+
             Spacer(minLength: 0)
 
             HStack {
@@ -177,6 +177,7 @@ struct EasyTierStatusWidget: Widget {
     }
 }
 
+@available(iOS 16.0, macOS 13.0, *)
 struct ToggleVPNConnectionIntent: AppIntent {
     static let title: LocalizedStringResource = "toggle_vpn"
 
