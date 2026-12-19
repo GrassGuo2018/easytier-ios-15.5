@@ -82,14 +82,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PICKED=$(ls -d /Applications/Xcode*.app 2>/dev/null | python3 -c "
-import sys, re
-def key(p):
-    m = re.search(r'Xcode_?([\d.]+)', p)
-    return tuple(int(x) for x in (m.group(1).split('.') if m else ['0']))
-lines = [l.strip() for l in sys.stdin if l.strip()]
-print(max(lines, key=key) if lines else '')
-")
+          PICKED=$(ls -d /Applications/Xcode*.app 2>/dev/null | awk -F/ '{v=$NF; sub(/^Xcode_?/,"",v); sub(/\.app$/,"",v); print v"\t"$0}' | sort -k1,1n | tail -1 | cut -f2)
           if [ -z "${PICKED}" ]; then
             echo "::error::runner 上找不到任何 Xcode"
             exit 1
