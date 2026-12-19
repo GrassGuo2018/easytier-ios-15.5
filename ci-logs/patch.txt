@@ -21,3 +21,13 @@
 [skip]    Localizable.xcstrings（已应用）
 
 本地化补丁就绪。
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
+[patched] EasyTier/Utils/NetworkExtensionManager.swift
+[patched] NetworkExtensionManager.swift（追加安全包装）
+
+连接链路补丁就绪。
