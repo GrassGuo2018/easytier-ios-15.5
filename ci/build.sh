@@ -15,6 +15,11 @@ echo "==> rust: $(rustc --version)"
 echo "==> protoc: $(protoc --version)"
 
 echo "==> 归档（未签名，arm64 device only）"
+# SWIFT_APPROACHABLE_CONCURRENCY 必须关闭：
+# Xcode 26 默认开启后会启用 NonisolatedNonsendingByDefault，非隔离 async 函数改为
+# @isolated(any) 动态派发（swift_task_enqueueImpl），而 iOS 15.5 自带的
+# libswift_Concurrency 不支持这条路径，会在 ObjC async 回调处 SIGSEGV
+# （crash: saveToPreferencesWithCompletionHandler -> swift_task_enqueueImpl -> swift_getObjectType）。
 set +e
 xcodebuild archive \
   -project "${SRC_DIR}/EasyTier.xcodeproj" \
@@ -30,6 +35,9 @@ xcodebuild archive \
   ARCHS=arm64 \
   ONLY_ACTIVE_ARCH=NO \
   CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER:-1}" \
+  SWIFT_APPROACHABLE_CONCURRENCY=NO \
+  SWIFT_UPCOMING_FEATURE_NONISOLATED_NONSENDING_BY_DEFAULT=NO \
+  SWIFT_STRICT_CONCURRENCY=minimal \
   2>&1 | tee "${LOG}"
 STATUS=${PIPESTATUS[0]}
 set -e
